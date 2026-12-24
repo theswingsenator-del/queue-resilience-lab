@@ -1,0 +1,12 @@
+{
+  "username": "demo_creator",
+  "name": "Demo Creator",
+  "about": "Fixture profile for this exercise.",
+  "likes": 121000,
+  "posts_count": 1851,
+  "photos_count": 1327,
+  "videos_count": 413,
+  "subscribe_price": 0,
+  "is_verified": true,
+  "revision": 11
+}
