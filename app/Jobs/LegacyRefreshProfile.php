@@ -16,10 +16,10 @@ use Illuminate\Support\Str;
  * The BROKEN production handler, kept in the codebase to reproduce the incident and to be the
  * "before" in the before/after comparison. Do not fix this class; the fix lives in RefreshProfile.
  *
- * It models the production code described in the incident spec. The incident spec only describes the data bug,
+ * It models a naive production handler. The data bug is the scenario being studied,
  * so the in-worker sleeping retry (Http::retry with a random delay) is OUR MODEL of the old code:
- * a common pattern, and the thing that pins a worker to one slow account. Everything else follows
- * the incident spec literally: read `likes` from the top level, default a missing value to zero, ignore the
+ * a common pattern, and the thing that pins a worker to one slow account. The rest of the scenario:
+ * read `likes` from the top level, default a missing value to zero, ignore the
  * HTTP status and the revision, and mark every response as a successful refresh.
  */
 class LegacyRefreshProfile implements ShouldQueue

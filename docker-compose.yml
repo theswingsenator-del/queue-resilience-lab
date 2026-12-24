@@ -44,7 +44,7 @@ services:
       PHP_CLI_SERVER_WORKERS: "8"
       FAKE_UPSTREAM: "true"
     # No host port: only the other containers call the fake (via the "upstream" service name), so
-    # publishing 8081 is unnecessary and would clash with anything already on the reviewer's 8081.
+    # publishing 8081 is unnecessary and would clash with anything already on the host's 8081.
     # A machine that wants host access can add a ports mapping in docker-compose.override.yml.
     restart: unless-stopped
 

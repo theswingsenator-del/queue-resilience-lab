@@ -11,7 +11,7 @@ Result: success  (http 200)
 | likes                | 121000                                           |
 | revision             | 11                                               |
 | data.name            | Demo Creator                                     |
-| data.about           | Fixture profile for this exercise.               |
+| data.about           | Sample profile for local test runs               |
 | data.location        | Example City                                     |
 | data.joined_at       | 2020-01-01                                       |
 | data.avatar_url      | https://cdn.fans.example/demo_creator/avatar.jpg |

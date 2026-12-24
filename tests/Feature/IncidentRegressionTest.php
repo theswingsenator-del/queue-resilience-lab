@@ -12,12 +12,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Regression tests for the correct behaviour required by the incident spec. They run against whichever
+ * Regression tests for the correct behaviour after the incident. They run against whichever
  * handler config/refresh.php selects. Against the LEGACY handler they FAIL on purpose (RED), each
  * by an assertion, demonstrating the bug; against the fixed handler these same tests must pass,
  * unchanged.
  *
- * A profile starts from its last valid value: likes 120000, revision 10 (the numbers in the incident spec).
+ * A profile starts from its last valid value: likes 120000, revision 10.
  */
 class IncidentRegressionTest extends TestCase
 {

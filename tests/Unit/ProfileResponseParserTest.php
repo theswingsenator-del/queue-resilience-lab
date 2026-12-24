@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Pure parser, so a plain unit test (no database). Covers every fixture plus the status/encoding
- * edge cases called out in the incident spec.
+ * edge cases the parser must handle.
  */
 class ProfileResponseParserTest extends TestCase
 {

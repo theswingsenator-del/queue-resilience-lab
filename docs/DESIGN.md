@@ -97,7 +97,7 @@ paused accounts, and `ShouldBeUnique` + `WithoutOverlapping` stop duplicate in-f
 8. **Both handlers stay in the codebase.** `REFRESH_HANDLER` points the regression tests at either
    handler, which is how the same 8 tests run red against the old one and green against the fix. The
    load runs choose with `workload:run --handler`.
-9. **The legacy handler stays faithful to the incident spec** (top-level likes, missing → 0, every response
+9. **The legacy handler stays faithfully broken** (top-level likes, missing → 0, every response
    marked success, in-worker sleeping retries). I shortened only the legacy sleep *duration*
    (1000–3000 ms → 500–1500 ms) so three timed-out attempts finish inside the 25s worker-supervisor
    timeout and the "before" run drains deterministically; the worker is still pinned (that is how one
@@ -106,13 +106,13 @@ paused accounts, and `ShouldBeUnique` + `WithoutOverlapping` stop duplicate in-f
 
 ## Machine specs and workload parameters
 
-Everything was built and run on one box:
+The committed results come from one small Linux server:
 
 | | |
 |---|---|
-| CPU | 2 vCPU, Intel Xeon Platinum 8488C |
-| RAM / swap | 7.6 GiB / 2.0 GiB |
-| OS / kernel | Ubuntu 24.04.5 LTS / 6.x aws |
+| CPU | 2 vCPU |
+| RAM | 8 GB |
+| OS | Ubuntu 24.04 |
 | Docker / Compose | 29.10.2 / v5.8.1 |
 | PHP (app container) | 8.3 |
 | Laravel / Horizon / Scout | 13 / 5.52 / 11 (driver: database) |

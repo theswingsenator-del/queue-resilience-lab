@@ -2,7 +2,7 @@
   "profile": {
     "username": "demo_creator",
     "name": "Demo Creator",
-    "about": "Fixture profile for this exercise.",
+    "about": "Sample profile for local test runs",
     "likes": 121000,
     "avatar_url": "https://cdn.fans.example/demo_creator/avatar.jpg",
     "header_url": "https://cdn.fans.example/demo_creator/header.jpg",

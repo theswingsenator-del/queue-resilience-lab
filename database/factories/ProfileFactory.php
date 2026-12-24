@@ -27,7 +27,7 @@ class ProfileFactory extends Factory
         ];
     }
 
-    /** A profile holding a last valid value (defaults match the incident spec: 120000 likes, revision 10). */
+    /** A profile holding a last valid value (defaults: 120000 likes, revision 10). */
     public function withValidData(int $likes = 120000, int $revision = 10): static
     {
         return $this->state(fn () => [
