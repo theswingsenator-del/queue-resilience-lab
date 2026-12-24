@@ -1,5 +1,7 @@
 # queue-resilience-lab
 
+[![tests](https://github.com/theswingsenator-del/queue-resilience-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/theswingsenator-del/queue-resilience-lab/actions/workflows/tests.yml)
+
 A Laravel 13 + Horizon service that keeps creator profiles fresh when the upstream API misbehaves.
 
 It is a practice project against a **simulated upstream**: a local fake that changes its response

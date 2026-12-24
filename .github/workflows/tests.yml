@@ -1,0 +1,18 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: make install
+      - run: make up
+      - run: docker compose exec -T app php artisan test
+      - if: failure()
+        run: docker compose logs --tail=100
