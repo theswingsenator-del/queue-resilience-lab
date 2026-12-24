@@ -1,0 +1,84 @@
+# Local stack for the queue resilience lab. Everything runs in containers; nothing is installed on the host.
+# Resource caps live in docker-compose.override.yml (gitignored, per machine).
+
+x-php: &php
+  build:
+    context: .
+    args:
+      UID: "${UID:-1000}"
+      GID: "${GID:-1000}"
+  image: queuelab-app
+  working_dir: /var/www/html
+  volumes:
+    - .:/var/www/html
+    - composer-cache:/home/app/.cache
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *php
+    command: tail -f /dev/null
+
+  horizon:
+    <<: *php
+    command: php artisan horizon
+    restart: unless-stopped
+
+  scheduler:
+    <<: *php
+    command: php artisan schedule:work
+    restart: unless-stopped
+
+  # Fake upstream. PHP built-in server with 8 workers so concurrent requests are served in parallel
+  # (a single-process server would become the bottleneck and distort the numbers).
+  upstream:
+    <<: *php
+    # server.php resolves index.php from the working directory, so run from public/.
+    working_dir: /var/www/html/public
+    command: php -S 0.0.0.0:8081 -t . ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+    environment:
+      PHP_CLI_SERVER_WORKERS: "8"
+      FAKE_UPSTREAM: "true"
+    # No host port: only the other containers call the fake (via the "upstream" service name), so
+    # publishing 8081 is unnecessary and would clash with anything already on the reviewer's 8081.
+    # A machine that wants host access can add a ports mapping in docker-compose.override.yml.
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    command: >-
+      --innodb-buffer-pool-size=256M
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: app
+      MYSQL_USER: app
+      MYSQL_PASSWORD: secret
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  composer-cache:

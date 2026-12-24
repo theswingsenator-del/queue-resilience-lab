@@ -1,0 +1,15 @@
++------------------------+-------------+-----------------------+-----------+-----------------+------------------------------------------------------------------+
+| case                   | http        | likes before -> after | rev after | marked success? | correct behaviour                                                |
++------------------------+-------------+-----------------------+-----------+-----------------+------------------------------------------------------------------+
+| old format rev10       | 200         | 120000 -> 120000      | 10        | YES             | keep 120000, success (old format still valid)                    |
+| new format rev11       | 200         | 120000 -> 0           | 10        | YES             | store 121000 rev 11, success                                     |
+| 429 no Retry-After     | 429,429,429 | 120000 -> 0           | 10        | YES             | keep 120000, NOT success (rate limited)                          |
+| 500 empty body         | 500,500,500 | 120000 -> 0           | 10        | YES             | keep 120000, NOT success (server error)                          |
+| timeout                | threw       | 120000 -> 120000      | 10        | no              | keep 120000, NOT success (timeout)                               |
+| malformed body         | 200         | 120000 -> 0           | 10        | YES             | keep 120000, NOT success (invalid)                               |
+| missing likes          | 200         | 120000 -> 0           | 10        | YES             | keep 120000, NOT success (missing likes is invalid)              |
+| late rev10 after rev11 | 200,200     | 121000 -> 120000      | 10        | YES             | end at 121000 (ignore the older revision); legacy ends at 120000 |
++------------------------+-------------+-----------------------+-----------+-----------------+------------------------------------------------------------------+
+
+"marked success?" = did the handler set last_success_at and record outcome=success.
+Every "YES" below the "old format" row, and every likes that moved to 0, is the bug.

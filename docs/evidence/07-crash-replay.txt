@@ -1,0 +1,17 @@
+Seeded profile 1552 (demo-agency/crash-victim) and dispatched one fixed job.
+Now run a worker with CRASH_AFTER_COMMIT=1 to kill it after commit, then a second worker.
+  2026-12-23 06:15:00 App\Jobs\RefreshProfile ........................ RUNNING
+  2026-12-23 06:15:15 App\Jobs\RefreshProfile ........................ RUNNING
+  2026-12-23 06:15:15 App\Jobs\RefreshProfile ................ 3.23ms RELEASED
+  2026-12-23 06:15:25 App\Jobs\RefreshProfile ........................ RUNNING
+  2026-12-23 06:15:25 App\Jobs\RefreshProfile ................ 0.77ms RELEASED
+  2026-12-23 06:15:35 App\Jobs\RefreshProfile ........................ RUNNING
+  2026-12-23 06:15:35 App\Jobs\RefreshProfile ................... 62.39ms DONE
+  2026-12-23 06:15:50 Worker STOPPED Interrupted
+Account #146 (demo-agency), latest attempts:
++-------------------------+---------+--------------------+------+---------+---------+--------+-----+--------+
+| started_at              | profile | outcome            | http | applied | wait_ms | dur_ms | rev | detail |
++-------------------------+---------+--------------------+------+---------+---------+--------+-----+--------+
+| 2026-12-23 06:15:35.000 | 1552    | duplicate_revision | 200  | no      | 36706   | 33     | 11  |        |
+| 2026-12-23 06:15:00.000 | 1552    | success            | 200  | yes     | 1321    | 32     | 11  |        |
++-------------------------+---------+--------------------+------+---------+---------+--------+-----+--------+

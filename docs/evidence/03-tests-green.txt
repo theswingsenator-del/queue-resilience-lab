@@ -1,0 +1,14 @@
+
+   PASS  Tests\Feature\IncidentRegressionTest
+  ✓ new response format is accepted and stored                           1.30s  
+  ✓ failed request keeps last value and is not a success with data set…  0.02s  
+  ✓ failed request keeps last value and is not a success with data set…  0.02s  
+  ✓ failed request keeps last value and is not a success with data set…  0.02s  
+  ✓ failed request keeps last value and is not a success with data set…  0.02s  
+  ✓ timeout is recorded as a failed attempt                              0.02s  
+  ✓ duplicate execution changes data once                                0.02s  
+  ✓ older revision arriving last does not overwrite                      0.02s  
+
+  Tests:    8 passed (38 assertions)
+  Duration: 2.19s
+

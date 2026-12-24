@@ -1,0 +1,158 @@
+
+   FAIL  Tests\Feature\IncidentRegressionTest
+  ⨯ new response format is accepted and stored                           1.23s  
+  ⨯ failed request keeps last value and is not a success with data set…  1.95s  
+  ⨯ failed request keeps last value and is not a success with data set…  2.22s  
+  ⨯ failed request keeps last value and is not a success with data set…  0.02s  
+  ⨯ failed request keeps last value and is not a success with data set…  0.02s  
+  ⨯ timeout is recorded as a failed attempt                              2.27s  
+  ⨯ duplicate execution changes data once                                0.02s  
+  ⨯ older revision arriving last does not overwrite                      0.02s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\IncidentRegressionTest > new response format is acc…   
+  new-format likes must be read from profile.likes, not defaulted to 0
+Failed asserting that 0 is identical to 121000.
+
+  at tests/Feature/IncidentRegressionTest.php:63
+     59▕ 
+     60▕         $this->runConfiguredRefresh($this->profile->id);
+     61▕ 
+     62▕         $this->profile->refresh();
+  ➜  63▕         $this->assertSame(121000, $this->profile->likes, 'new-format likes must be read from profile.likes, not defaulted to 0');
+     64▕         $this->assertSame(11, $this->profile->revision, 'revision must advance to 11');
+     65▕         $this->assertTrue($this->profile->last_success_at?->isToday() ?? false, 'a real success must set last_success_at');
+     66▕     }
+     67▕
+
+  1   tests/Feature/IncidentRegressionTest.php:63
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\IncidentRegressionTest > failed request keeps last…    
+  a failed/invalid response must not change the last valid likes
+Failed asserting that 0 is identical to 120000.
+
+  at tests/Feature/IncidentRegressionTest.php:97
+     93▕ 
+     94▕         $this->runConfiguredRefresh($this->profile->id);
+     95▕ 
+     96▕         $this->profile->refresh();
+  ➜  97▕         $this->assertSame(120000, $this->profile->likes, 'a failed/invalid response must not change the last valid likes');
+     98▕         $this->assertSame(10, $this->profile->revision, 'a failed/invalid response must not change the revision');
+     99▕         $this->assertSame(
+    100▕             $this->originalSuccessAt,
+    101▕             $this->profile->last_success_at?->toDateTimeString(),
+
+  1   tests/Feature/IncidentRegressionTest.php:97
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\IncidentRegressionTest > failed request keeps last…    
+  a failed/invalid response must not change the last valid likes
+Failed asserting that 0 is identical to 120000.
+
+  at tests/Feature/IncidentRegressionTest.php:97
+     93▕ 
+     94▕         $this->runConfiguredRefresh($this->profile->id);
+     95▕ 
+     96▕         $this->profile->refresh();
+  ➜  97▕         $this->assertSame(120000, $this->profile->likes, 'a failed/invalid response must not change the last valid likes');
+     98▕         $this->assertSame(10, $this->profile->revision, 'a failed/invalid response must not change the revision');
+     99▕         $this->assertSame(
+    100▕             $this->originalSuccessAt,
+    101▕             $this->profile->last_success_at?->toDateTimeString(),
+
+  1   tests/Feature/IncidentRegressionTest.php:97
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\IncidentRegressionTest > failed request keeps last…    
+  a failed/invalid response must not change the last valid likes
+Failed asserting that 0 is identical to 120000.
+
+  at tests/Feature/IncidentRegressionTest.php:97
+     93▕ 
+     94▕         $this->runConfiguredRefresh($this->profile->id);
+     95▕ 
+     96▕         $this->profile->refresh();
+  ➜  97▕         $this->assertSame(120000, $this->profile->likes, 'a failed/invalid response must not change the last valid likes');
+     98▕         $this->assertSame(10, $this->profile->revision, 'a failed/invalid response must not change the revision');
+     99▕         $this->assertSame(
+    100▕             $this->originalSuccessAt,
+    101▕             $this->profile->last_success_at?->toDateTimeString(),
+
+  1   tests/Feature/IncidentRegressionTest.php:97
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\IncidentRegressionTest > failed request keeps last…    
+  a failed/invalid response must not change the last valid likes
+Failed asserting that 0 is identical to 120000.
+
+  at tests/Feature/IncidentRegressionTest.php:97
+     93▕ 
+     94▕         $this->runConfiguredRefresh($this->profile->id);
+     95▕ 
+     96▕         $this->profile->refresh();
+  ➜  97▕         $this->assertSame(120000, $this->profile->likes, 'a failed/invalid response must not change the last valid likes');
+     98▕         $this->assertSame(10, $this->profile->revision, 'a failed/invalid response must not change the revision');
+     99▕         $this->assertSame(
+    100▕             $this->originalSuccessAt,
+    101▕             $this->profile->last_success_at?->toDateTimeString(),
+
+  1   tests/Feature/IncidentRegressionTest.php:97
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\IncidentRegressionTest > timeout is recorded as a f…   
+  a timeout must be classified as a failure outcome, got: 'success'
+Failed asserting that an array contains 'success'.
+
+  at tests/Feature/IncidentRegressionTest.php:128
+    124▕         );
+    125▕         // ...and the timeout must be visible as a failed attempt, not silently swallowed or counted
+    126▕         // as a success. The old handler throws and records no attempt; the outcome shown is the seeded value.
+    127▕         $this->assertNotNull($this->profile->last_attempt_at, 'the attempt must be recorded');
+  ➜ 128▕         $this->assertContains(
+    129▕             $this->profile->last_attempt_outcome,
+    130▕             ['timeout', 'server_error'],
+    131▕             'a timeout must be classified as a failure outcome, got: '.var_export($this->profile->last_attempt_outcome, true),
+    132▕         );
+
+  1   tests/Feature/IncidentRegressionTest.php:128
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\IncidentRegressionTest > duplicate execution change…   
+  the value must reflect one correct application of rev 11
+Failed asserting that 0 is identical to 121000.
+
+  at tests/Feature/IncidentRegressionTest.php:148
+    144▕         $this->runConfiguredRefresh($this->profile->id);      // identical second delivery
+    145▕         $this->profile->refresh();
+    146▕ 
+    147▕         // Exactly one profile, and the value reflects a single application of rev 11.
+  ➜ 148▕         $this->assertSame(121000, $this->profile->likes, 'the value must reflect one correct application of rev 11');
+    149▕         $this->assertSame(11, $this->profile->revision, 'revision must be 11');
+    150▕         $this->assertSame(
+    151▕             1,
+    152▕             Profile::where('account_id', $this->account->id)->where('username', 'demo_creator')->count(),
+
+  1   tests/Feature/IncidentRegressionTest.php:148
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\IncidentRegressionTest > older revision arriving la…   
+  a late older revision must not overwrite 121000
+Failed asserting that 0 is identical to 121000.
+
+  at tests/Feature/IncidentRegressionTest.php:190
+    186▕         $this->runConfiguredRefresh($this->profile->id);   // applies rev 11
+    187▕         $this->runConfiguredRefresh($this->profile->id);   // late rev 10 arrives
+    188▕ 
+    189▕         $this->profile->refresh();
+  ➜ 190▕         $this->assertSame(121000, $this->profile->likes, 'a late older revision must not overwrite 121000');
+    191▕         $this->assertSame(11, $this->profile->revision, 'revision must stay at 11');
+    192▕         $this->assertTrue(
+    193▕             RefreshAttempt::where('profile_id', $this->profile->id)->where('outcome', 'stale_revision')->exists(),
+    194▕             'the late older response must be recorded as stale_revision',
+
+  1   tests/Feature/IncidentRegressionTest.php:190
+
+
+  Tests:    8 failed (12 assertions)
+  Duration: 7.81s
+

@@ -1,0 +1,29 @@
+Dispatching a refresh for demo-agency/demo_creator to the 'refresh' queue (Horizon)...
+
+Result: success  (http 200)
++----------------------+--------------------------------------------------+
+| field                | value                                            |
++----------------------+--------------------------------------------------+
+| id                   | 1                                                |
+| account              | demo-agency                                      |
+| username             | demo_creator                                     |
+| display_name         | Demo Creator                                     |
+| likes                | 121000                                           |
+| revision             | 11                                               |
+| data.name            | Demo Creator                                     |
+| data.about           | Fixture profile for this exercise.               |
+| data.location        | Example City                                     |
+| data.joined_at       | 2020-01-01                                       |
+| data.avatar_url      | https://cdn.fans.example/demo_creator/avatar.jpg |
+| data.header_url      | https://cdn.fans.example/demo_creator/header.jpg |
+| data.is_verified     | true                                             |
+| data.posts_count     | 1851                                             |
+| data.photos_count    | 1327                                             |
+| data.videos_count    | 413                                              |
+| data.subscribe_price | 0                                                |
+| last_success_at      | 2026-12-24 08:52:03                              |
+| last_attempt_at      | 2026-12-24 08:52:03                              |
+| last_attempt_outcome | success                                          |
+| next_refresh_at      | 2026-12-25 08:43:31                              |
+| memory_peak_mb       | 36.5                                             |
++----------------------+--------------------------------------------------+

@@ -1,0 +1,36 @@
+==============================================================================
+WORKLOAD REPORT: handler=fixed  seed=42  profiles=55
+fake truth: likes=121000, revision=11
+==============================================================================
++--------------+----------+--------------+-------+----------------+-------------+-----------+----------+---------------+---------------+----------+
+| account      | profiles | jobs_success | valid | upstream_calls | calls/valid | deferrals | p95 wait | oldest (elig) | oldest (disp) | finished |
++--------------+----------+--------------+-------+----------------+-------------+-----------+----------+---------------+---------------+----------+
+| busy-agency  | 40       | 40           | 40    | 53             | 1.33        | 121       | 4800 ms  | 6800 ms       | 44929 ms      | 45.9s    |
+| quiet-agency | 10       | 10           | 10    | 11             | 1.1         | 10        | 1840 ms  | 3050 ms       | 18536 ms      | 17.9s    |
+| demo-agency  | 5        | 5            | 5     | 5              | 1           | 2         | 40 ms    | 3050 ms       | 6343 ms       | 5.9s     |
+| TOTAL        | 55       | 55           | 55    | 69             | 1.25        | 133       | 5800 ms  | 6800 ms       | 44929 ms      |          |
++--------------+----------+--------------+-------+----------------+-------------+-----------+----------+---------------+---------------+----------+
+
+NOTE: 'finished' counts from run start; 'oldest (disp)' counts from each job's own dispatch/
+eligible time (fixed) or the sampler's last ready-age reading (legacy) -- different reference
+points, so oldest (disp) can exceed finished by a small margin (largest this run: quiet-agency 0.6s).
+
+NOTE: WHY EACH ACCOUNT FINISHED WHEN IT DID
+  busy-agency: upstream rate-limited it (3× 429) and it waited that window out on a per-account cooldown; other accounts kept flowing. A late (older) revision also arrived 3× (the fixed handler refuses it; the stored data is kept).
+  quiet-agency: paced by its own upstream trouble (1× 500, 0 slow); it never queued behind another account.
+  demo-agency: clean upstream responses, so it finished as fast as the workers could drain it.
+
+TIMING
+  run length (sampled)...............: 45.2s
+  oldest ready job age (max)........: 6.80s
+  p95 oldest-ready wait (all).......: 5800 ms
+  busy-agency recovered at..........: 29.9s (429 window ended at 20s)
+
+DATA CHECK (vs the fake truth likes=121000 rev=11)
+  profiles with likes 0 or null.....: 0
+  revision/likes regressions........: 0  (refreshed but not at truth)
+  out-of-order refused (stale rev)..: 3  (older revision arrived; data kept)
+  duplicate revision refused........: 0
+  duplicate profiles................: 0
+  profiles still pending............: 0
+==============================================================================

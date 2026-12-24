@@ -1,0 +1,24 @@
+One busy-account profile, attempt by attempt (fixed handler, seed 42)
+busy-agency profile 1442, taken from the fixed run's storage/logs/refresh.log
+(the same run that produced docs/evidence/06-workload-fixed.txt)
+
+Two wait fields are logged per attempt, and they are NOT the same quantity:
+  wait_since_eligible_ms = time since THIS attempt last became eligible (reset on every release)
+  age_since_dispatch_ms  = time since the profile was FIRST dispatched (grows across releases)
+The report's "p95 wait" and "oldest (elig)" columns use wait_since_eligible_ms; its "oldest (disp)"
+column uses age_since_dispatch_ms.
+
+event    q_attempt  up_attempt  wait_since_eligible_ms  age_since_dispatch_ms  outcome            http  reason               release_delay_s
+attempt  1          1                     2182                    3046         rate_limited       429   -                     7
+release  2          2                     2468                   12582         deferred_cooldown   -    account_cooldown      2
+release  3          2                     1052                   15640         deferred_cooldown   -    account_cooldown     20
+attempt  4          2                     1122                   36773         success            200   revision_received=11  -
+attempt  1          1                      340                     385         stale_revision     200   late rev 10 refused   -
+
+Reading it: age_since_dispatch_ms climbs 3046 -> 36773 ms (~37 s, the profile's whole wait, from
+first becoming due to its final success). wait_since_eligible_ms stays small (1.1-2.5 s) because each
+release resets the eligible time, so it measures only the current leg's wait. Only TWO real upstream
+calls happen (one 429, one 200); the deferrals in between are cheap, the account's self-escalating
+cooldown is capped at the 20 s window length (note the 20 s park, not a 40 s one). A late (older)
+revision then arrives and is refused as stale_revision; the stored data is kept. The API token never
+appears in any line.

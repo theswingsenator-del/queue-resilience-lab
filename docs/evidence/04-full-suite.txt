@@ -1,0 +1,152 @@
+
+   PASS  Tests\Unit\JitterTest
+  ✓ seeded jitter values are pinned                                      0.11s  
+
+   PASS  Tests\Unit\ProfileResponseParserTest
+  ✓ old format is read from the top level                                0.01s  
+  ✓ new format is read from the profile object
+  ✓ late new format keeps its own revision
+  ✓ explicit zero is valid
+  ✓ invalid fixtures throw with their reason with data set "missing likes (old shape)"
+  ✓ invalid fixtures throw with their reason with data set "missing likes (new shape)"
+  ✓ invalid fixtures throw with their reason with data set "negative likes"
+  ✓ invalid fixtures throw with their reason with data set "string likes"
+  ✓ invalid fixtures throw with their reason with data set "float likes"
+  ✓ invalid fixtures throw with their reason with data set "bool likes"
+  ✓ invalid fixtures throw with their reason with data set "null likes"
+  ✓ invalid fixtures throw with their reason with data set "missing revision"
+  ✓ invalid fixtures throw with their reason with data set "ambiguous (two likes)"
+  ✓ invalid fixtures throw with their reason with data set "malformed body"
+  ✓ invalid fixtures throw with their reason with data set "html error page"
+  ✓ a 2xx non json body is invalid
+  ✓ ambiguous equal values are accepted
+  ✓ huge likes decoded as a string is rejected not coerced
+  ✓ an over long name is trimmed to the column width
+  ✓ a non string name is ignored
+  ✓ a top level json list is rejected as not object
+
+   PASS  Tests\Feature\AccountCooldownRaceTest
+  ✓ a success that started before the cooldown does not clear it         0.02s  
+  ✓ two rate limits both escalate the step                               0.01s  
+
+   PASS  Tests\Feature\AccountResumeTest
+  ✓ resume clears paused at                                              1.02s  
+  ✓ resume reports an unknown slug                                       0.01s  
+  ✓ forbidden fails only the profile and does not pause the account      0.14s  
+
+   PASS  Tests\Feature\BodyReadTimeoutTest
+  ✓ a body read timeout is a retryable timeout with no data change       0.02s  
+
+   PASS  Tests\Feature\CrashReplayTest
+  ✓ redelivering the same payload changes data once                      0.02s  
+
+   PASS  Tests\Feature\FakeUpstreamTest
+  ✓ routes exist only because the flag is on                             0.03s  
+  ✓ requires the right bearer token for the account                      0.01s  
+  ✓ default mode serves the new format rev11 fixture exactly             0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "ambig… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "html…  0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "likes… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "likes… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "likes… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "likes… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "likes… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "likes… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "malfo… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "missi… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "missi… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "missi… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "new f… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "new f… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "old f… 0.01s  
+  ✓ fixture mode serves each fixture byte for byte with data set "old f… 0.01s  
+  ✓ the old format fixture uses the spec numbers                         0.01s  
+  ✓ other usernames get their own username in valid json                 0.01s  
+  ✓ rate limit window returns 429 without retry after then recovers      0.02s  
+  ✓ rate limit can carry a retry after header                            0.01s  
+  ✓ server error mode returns 500 with an empty body                     0.02s  
+  ✓ slow mode delays the response                                        0.42s  
+  ✓ late sequence serves rev11 then a late rev10 then normal             0.07s  
+  ✓ late sequence advances only on served 2xx responses                  0.08s  
+  ✓ random modes are deterministic for a seed                            0.30s  
+  ✓ state reports counters and never exposes tokens                      0.07s  
+  ✓ starting a run resets state and rejects bad scenarios                0.08s  
+  ✓ run state lives in redis under the test prefix                       0.04s  
+
+   PASS  Tests\Feature\IncidentRegressionTest
+  ✓ new response format is accepted and stored                           0.08s  
+  ✓ failed request keeps last value and is not a success with data set…  0.02s  
+  ✓ failed request keeps last value and is not a success with data set…  0.02s  
+  ✓ failed request keeps last value and is not a success with data set…  0.02s  
+  ✓ failed request keeps last value and is not a success with data set…  0.02s  
+  ✓ timeout is recorded as a failed attempt                              0.02s  
+  ✓ duplicate execution changes data once                                0.02s  
+  ✓ older revision arriving last does not overwrite                      0.02s  
+
+   PASS  Tests\Feature\OrderingRegressionTest
+  ✓ old handler ends on the older revision                               0.02s  
+  ✓ fix keeps the newer revision                                         0.03s  
+
+   PASS  Tests\Feature\ProfileSearchTest
+  ✓ reindex only when username or display name change                    0.02s  
+  ✓ search finds profiles by username and display name                   0.01s  
+  ✓ search command prints matches and marks unknown likes                0.02s  
+
+   PASS  Tests\Feature\QueueBehaviourTest
+  ✓ rate limit sets cooldown and releases within range                   0.02s  
+  ✓ cooldown deferral does not call upstream or spend budget             0.01s  
+  ✓ a busy accounts cooldown does not block a different account          0.02s  
+  ✓ rate limit does not block the worker with a sleep                    0.02s  
+  ✓ server error is retryable with backoff                               0.02s  
+  ✓ timeout is classified and retried                                    0.02s  
+  ✓ not found is permanent and not retried                               0.01s  
+  ✓ not found reschedules at the normal interval                         0.02s  
+  ✓ auth failure pauses the account                                      0.02s  
+  ✓ oversized response is rejected before it fills memory                0.02s  
+  ✓ username mismatch is rejected and data untouched                     0.02s  
+  ✓ budget is exhausted after five upstream attempts                     0.02s  
+  ✓ self escalating cooldown is capped for fast recovery                 0.01s  
+  ✓ eligible at and wait ms reflect real queue latency                   0.02s  
+  ✓ api token never appears in the refresh log                           0.02s  
+  ✓ paused account job stops without retry                               0.02s  
+  ✓ funnel slot frees itself after its ttl                               3.01s  
+  ✓ third concurrent acquire is refused                                  0.01s  
+  ✓ refresh profile blocks two workers on the same profile               0.01s  
+  ✓ connection refused is classified as connection error                 0.02s  
+  ✓ retry after http date is honoured                                    0.02s  
+  ✓ username comparison is case insensitive                              0.02s  
+
+   PASS  Tests\Feature\RefresherDisplayNameTest
+  ✓ a response without a name does not erase the display name            0.03s  
+  ✓ a response with a name updates the display name                      0.02s  
+
+   PASS  Tests\Feature\RefresherNoOpTest
+  ✓ no op result reschedules without touching data with data set "dupli… 0.02s  
+  ✓ no op result reschedules without touching data with data set "stale… 0.02s  
+
+   PASS  Tests\Feature\SchedulingTest
+  ✓ refresh interval tier boundaries with data set "below 100k -> 72h"   0.01s  
+  ✓ refresh interval tier boundaries with data set "100k exactly -> 72h… 0.01s  
+  ✓ refresh interval tier boundaries with data set "above 100k -> 24h"   0.01s  
+  ✓ apply sets next refresh within the tier window                       0.02s  
+  ✓ schedule due dispatches each due profile once                        0.02s  
+  ✓ schedule due reclaims a stale claim                                  0.01s  
+  ✓ schedule due skips profiles of paused accounts                       0.02s  
+
+   PASS  Tests\Feature\SchemaTest
+  ✓ tests run on the mysql testing database                              0.01s  
+  ✓ account token is encrypted at rest and hidden                        0.01s  
+  ✓ account slug is unique                                               0.01s  
+  ✓ likes is nullable and zero is a real value                           0.02s  
+  ✓ likes and revision are unsigned                                      0.01s  
+  ✓ one profile per account and username                                 0.02s  
+  ✓ attempt outcome and handler are enums                                0.01s  
+  ✓ required indexes exist                                               0.01s  
+
+   PASS  Tests\Feature\UrlEncodingTest
+  ✓ username and slug are url encoded                                    0.01s  
+  ✓ fetch command rejects an invalid username                            0.01s  
+
+  Tests:    116 passed (516 assertions)
+  Duration: 6.76s
+
