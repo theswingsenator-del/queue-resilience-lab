@@ -49,4 +49,8 @@ return [
     // worker, so do NOT config:cache this stack (a cached config freezes env() at build time; see
     // the README note). Never on in production.
     'crash_after_commit' => (bool) env('CRASH_AFTER_COMMIT', false),
+
+    // Real upstream for the "github" account. The token is optional (60 requests/hour without it).
+    'github_url' => env('GITHUB_API_URL', 'https://api.github.com'),
+    'github_token' => env('GITHUB_TOKEN'),
 ];

@@ -1,0 +1,24 @@
+Dispatching a refresh for github/torvalds to the 'refresh' queue (Horizon)...
+
+Result: success  (http 200)
++----------------------+-----------------------------------------------------+
+| field                | value                                               |
++----------------------+-----------------------------------------------------+
+| id                   | 1                                                   |
+| account              | github                                              |
+| username             | torvalds                                            |
+| display_name         | Linus Torvalds                                      |
+| likes                | 335355                                              |
+| revision             | 1798103017                                          |
+| data.name            | Linus Torvalds                                      |
+| data.about           | null                                                |
+| data.location        | Portland, OR                                        |
+| data.joined_at       | 2011-09-03T15:26:22Z                                |
+| data.avatar_url      | https://avatars.githubusercontent.com/u/1024025?v=4 |
+| data.posts_count     | 13                                                  |
+| last_success_at      | 2026-12-24 09:03:37                                 |
+| last_attempt_at      | 2026-12-24 09:03:37                                 |
+| last_attempt_outcome | success                                             |
+| next_refresh_at      | 2026-12-25 08:41:45                                 |
+| memory_peak_mb       | 36.5                                                |
++----------------------+-----------------------------------------------------+

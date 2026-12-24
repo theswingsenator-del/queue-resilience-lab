@@ -26,6 +26,11 @@ class UpstreamClient
 
     public function fetch(Account $account, string $username): Response
     {
+        // The "github" account is a real upstream; every other account talks to the local fake.
+        if ($account->slug === 'github') {
+            return app(GithubProfileSource::class)->fetch($this, $username);
+        }
+
         $base = rtrim((string) config('refresh.upstream_base_url'), '/');
 
         return Http::withToken($account->api_token)

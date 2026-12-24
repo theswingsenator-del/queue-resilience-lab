@@ -4,7 +4,7 @@
 
 A Laravel 13 + Horizon service that keeps creator profiles fresh when the upstream API misbehaves.
 
-It is a practice project against a **simulated upstream**: a local fake that changes its response
+It is a practice project. Failures are reproduced against a **simulated upstream**: a local fake that changes its response
 shape, returns 429 without `Retry-After`, sends empty 500s, stalls, and delivers old revisions late.
 
 **The lesson: a job marked "completed" is not proof that it worked.**
@@ -16,6 +16,16 @@ flowchart LR
   U --> V[Validate] --> C[Write only if newer] --> D[(MySQL)]
   H --> A[Attempt log]
 ```
+
+## Try it on a real API
+
+```bash
+make live u=torvalds
+```
+
+Fetches that GitHub profile through the queue and stores followers as `likes`. Same validation,
+ordering, retry and cooldown code as the simulation. No token needed (60 requests an hour; set
+`GITHUB_TOKEN` for more). Sample output: [`docs/evidence/09-live-github.txt`](docs/evidence/09-live-github.txt).
 
 ## Results
 
@@ -59,7 +69,7 @@ make clean
 
 ## Limits
 
-The upstream is simulated. The local runs show correctness and fairness, not throughput at scale.
+The failure scenarios use a simulated upstream; `make live` is the one real call path. The local runs show correctness and fairness, not throughput at scale.
 
 More: [design](docs/DESIGN.md) · [timeouts](docs/TIMEOUTS.md) · [scaling](docs/SCALING.md) ·
 [production plan](docs/PRODUCTION_PLAN.md)

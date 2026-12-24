@@ -1,4 +1,4 @@
-.PHONY: install up down sh test test-red test-green demo horizon-logs repro workload-legacy workload-fixed report crash-replay clean
+.PHONY: live install up down sh test test-red test-green demo horizon-logs repro workload-legacy workload-fixed report crash-replay clean
 
 # Build the image as the host user so bind-mounted files stay owner-editable. bash does not
 # export $UID, so set it here; docker-compose.yml reads ${UID}/${GID}.
@@ -39,6 +39,12 @@ demo:
 	docker compose restart horizon
 	docker compose exec -T app php artisan demo:seed
 	docker compose exec -T app php artisan profiles:fetch demo-agency demo_creator | tee docs/evidence/00-demo.txt
+
+# A real profile from GitHub's public API, through Horizon. Override with: make live u=yourname
+u ?= torvalds
+live:
+	docker compose restart horizon
+	docker compose exec -T app php artisan github:fetch $(u)
 
 horizon-logs:
 	docker compose logs -f --tail=100 horizon
