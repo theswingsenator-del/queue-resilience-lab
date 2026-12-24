@@ -7,6 +7,8 @@ A Laravel 13 + Horizon service that keeps creator profiles fresh when the upstre
 It is a practice project. Failures are reproduced against a **simulated upstream**: a local fake that changes its response
 shape, returns 429 without `Retry-After`, sends empty 500s, stalls, and delivers old revisions late.
 
+**[Watch the replay](https://theswingsenator-del.github.io/queue-resilience-lab/)**: both handlers on the same outage, side by side.
+
 **The lesson: a job marked "completed" is not proof that it worked.**
 
 ```mermaid

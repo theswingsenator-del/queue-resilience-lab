@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A job can finish and still be wrong</title>
+<meta name="description" content="Replay of a simulated outage: a naive queue worker against a safe one.">
+<meta name="theme-color" content="#f4f7f9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 1'><rect width='1' height='1' fill='%23b3261e'/><rect x='1' width='1' height='1' fill='%230f6b45'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#f4f7f9;--surface:#fff;--text:#14202b;--muted:#47545f;--line:#cdd6de;--idle:#dfe6ec;--good:#0f6b45;--bad:#b3261e;--wait:#1f57b0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:68rem;margin:0 auto;padding:3rem 1rem 4rem}
+h1{font-size:2.25rem;line-height:1.15;margin:0 0 1rem}
+h1 s{text-decoration:none;box-shadow:inset 0 -.28em 0 var(--idle)}
+h2{font-size:1.25rem;line-height:1.3;margin:0}
+p{max-width:68ch;margin:0 0 1rem}
+a{color:var(--wait)}
+.controls{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:2rem 0 1rem}
+button{font:600 1rem "IBM Plex Sans",system-ui,sans-serif;min-height:44px;min-width:7rem;padding:0 1.5rem;border:0;border-radius:4px;background:var(--text);color:#fff;cursor:pointer}
+button:hover{background:#2b3c4c}button:active{background:#000}
+:focus-visible{outline:3px solid var(--wait);outline-offset:2px}
+input[type=range]{flex:1 1 14rem;min-height:44px;accent-color:var(--text);cursor:pointer}
+output{font:600 1rem "IBM Plex Mono",monospace;min-width:5.5rem}
+.sides{display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,28rem),1fr))}
+section{background:var(--surface);border-radius:8px;padding:1.5rem}
+.count{display:flex;flex-wrap:wrap;gap:0 2rem;margin:.5rem 0 1rem;font-family:"IBM Plex Mono",monospace}
+.count b{font-size:2rem;line-height:1.2}
+.z b{color:var(--bad)}.c b{color:var(--good)}
+h3{font-size:1rem;font-weight:400;color:var(--muted);margin:1rem 0 .5rem}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cell{aspect-ratio:1;border-radius:3px;background:var(--idle);color:var(--text);display:grid;place-items:center;font:600 .7rem "IBM Plex Mono",monospace;transition:background-color .2s ease,color .2s ease}
+.cell[data-s=good]{background:var(--good);color:#fff}
+.cell[data-s=bad]{background:var(--bad);color:#fff}
+.cell[data-s=wait]{background:var(--wait);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:1rem 0 0;padding:0;list-style:none}
+.legend i{display:inline-block;width:.9rem;height:.9rem;border-radius:2px;margin-right:.5rem;vertical-align:-.1rem}
+table{width:100%;border-collapse:collapse;margin:1rem 0}
+th,td{text-align:left;padding:.5rem .75rem .5rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+.after{margin-top:3rem}
+@media (max-width:420px){.cell{font-size:.55rem}section{padding:1rem}h1{font-size:1.75rem}}
+@media (prefers-reduced-motion:reduce){.cell{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>A job can finish <s>and still be wrong</s></h1>
+<p>55 creator profiles refresh through a queue. The upstream starts sending likes in a new place, rate limits one busy account for 20 seconds and throws random errors. Below, two workers face it: a naive one and a safe one.</p>
+<p>This replays one recorded run of each against a simulated upstream. Every square is a profile and the number in it is what the database holds.</p>
+<div class="controls">
+  <button id="play" type="button">Play</button>
+  <input id="seek" type="range" min="0" step="0.1" value="0" aria-label="Seconds into the run">
+  <output id="clock">0.0s</output>
+</div>
+<div class="sides" id="sides"></div>
+<ul class="legend">
+  <li><i style="background:var(--idle)"></i>Old value, not refreshed yet</li>
+  <li><i style="background:var(--wait)"></i>Upstream said no, retrying later</li>
+  <li><i style="background:var(--good)"></i>Correct new value stored</li>
+  <li><i style="background:var(--bad)"></i>Overwritten with zero</li>
+</ul>
+<div class="after">
+<h2>What the run ended with</h2>
+<table>
+<tr><th></th><th>Naive worker</th><th>Safe worker</th></tr>
+<tr><td>Profiles stored correctly</td><td>0 of 55</td><td>55 of 55</td></tr>
+<tr><td>Upstream calls</td><td>131</td><td>71</td></tr>
+<tr><td>Quiet account done</td><td>21.5s</td><td>1.3s</td></tr>
+<tr><td>Busy account done</td><td>20.5s</td><td>64.3s</td></tr>
+</table>
+<p>The safe worker takes longer on the busy account because it waits out the rate limit instead of writing zeros, and only that account waits. Timings differ between runs, so the README's table shows slightly different ones.</p>
+<p><a href="https://github.com/theswingsenator-del/queue-resilience-lab">Read the code on GitHub</a></p>
+</div>
+<noscript><p>The replay needs JavaScript. The table above has the results.</p></noscript>
+</main>
+<script>
+const DATA={"legacy":{"profiles":[[1,"busy-agency",0],[2,"busy-agency",0],[3,"busy-agency",0],[4,"busy-agency",0],[5,"busy-agency",0],[6,"busy-agency",0],[7,"busy-agency",0],[8,"busy-agency",0],[9,"busy-agency",0],[10,"busy-agency",0],[11,"busy-agency",0],[12,"busy-agency",0],[13,"busy-agency",0],[14,"busy-agency",0],[15,"busy-agency",0],[16,"busy-agency",0],[17,"busy-agency",0],[18,"busy-agency",0],[19,"busy-agency",0],[20,"busy-agency",0],[21,"busy-agency",0],[22,"busy-agency",0],[23,"busy-agency",0],[24,"busy-agency",0],[25,"busy-agency",0],[26,"busy-agency",0],[27,"busy-agency",0],[28,"busy-agency",0],[29,"busy-agency",0],[30,"busy-agency",0],[31,"busy-agency",0],[32,"busy-agency",0],[33,"busy-agency",0],[34,"busy-agency",0],[35,"busy-agency",0],[36,"busy-agency",0],[37,"busy-agency",0],[38,"busy-agency",0],[39,"busy-agency",0],[40,"busy-agency",0],[41,"quiet-agency",0],[42,"quiet-agency",0],[43,"quiet-agency",0],[44,"quiet-agency",0],[45,"quiet-agency",0],[46,"quiet-agency",0],[47,"quiet-agency",0],[48,"quiet-agency",0],[49,"quiet-agency",0],[50,"quiet-agency",0],[51,"demo-agency",0],[52,"demo-agency",0],[53,"demo-agency",0],[54,"demo-agency",0],[55,"demo-agency",0]],"events":[[0,3,"success"],[0,4,"success"],[0,2,"success"],[1,1,"success"],[2,7,"success"],[2,6,"success"],[3,5,"success"],[3,8,"success"],[4,9,"success"],[4,12,"success"],[5,10,"success"],[5,11,"success"],[6,13,"success"],[7,16,"success"],[7,14,"success"],[7,15,"success"],[8,18,"success"],[8,17,"success"],[9,19,"success"],[9,20,"success"],[10,21,"success"],[11,24,"success"],[11,22,"success"],[12,23,"success"],[12,25,"success"],[13,27,"success"],[13,26,"success"],[14,30,"success"],[14,28,"success"],[14,29,"success"],[16,32,"success"],[16,31,"success"],[16,33,"success"],[16,34,"success"],[17,37,"success"],[17,38,"success"],[17,40,"success"],[17,41,"success"],[17,42,"success"],[17,43,"success"],[17,44,"success"],[17,45,"success"],[18,46,"success"],[18,47,"success"],[18,48,"success"],[18,35,"success"],[18,49,"success"],[18,51,"success"],[18,52,"success"],[18,53,"success"],[18,54,"success"],[18,55,"success"],[18,36,"success"],[18,39,"success"],[19,50,"success"]]},"fixed":{"profiles":[[56,"busy-agency",121000],[57,"busy-agency",121000],[58,"busy-agency",121000],[59,"busy-agency",121000],[60,"busy-agency",121000],[61,"busy-agency",121000],[62,"busy-agency",121000],[63,"busy-agency",121000],[64,"busy-agency",121000],[65,"busy-agency",121000],[66,"busy-agency",121000],[67,"busy-agency",121000],[68,"busy-agency",121000],[69,"busy-agency",121000],[70,"busy-agency",121000],[71,"busy-agency",121000],[72,"busy-agency",121000],[73,"busy-agency",121000],[74,"busy-agency",121000],[75,"busy-agency",121000],[76,"busy-agency",121000],[77,"busy-agency",121000],[78,"busy-agency",121000],[79,"busy-agency",121000],[80,"busy-agency",121000],[81,"busy-agency",121000],[82,"busy-agency",121000],[83,"busy-agency",121000],[84,"busy-agency",121000],[85,"busy-agency",121000],[86,"busy-agency",121000],[87,"busy-agency",121000],[88,"busy-agency",121000],[89,"busy-agency",121000],[90,"busy-agency",121000],[91,"busy-agency",121000],[92,"busy-agency",121000],[93,"busy-agency",121000],[94,"busy-agency",121000],[95,"busy-agency",121000],[96,"quiet-agency",121000],[97,"quiet-agency",121000],[98,"quiet-agency",121000],[99,"quiet-agency",121000],[100,"quiet-agency",121000],[101,"quiet-agency",121000],[102,"quiet-agency",121000],[103,"quiet-agency",121000],[104,"quiet-agency",121000],[105,"quiet-agency",121000],[106,"demo-agency",121000],[107,"demo-agency",121000],[108,"demo-agency",121000],[109,"demo-agency",121000],[110,"demo-agency",121000]],"events":[[0,56,"rate_limited"],[0,57,"deferred_cooldown"],[0,58,"deferred_cooldown"],[0,59,"deferred_cooldown"],[0,60,"deferred_cooldown"],[0,61,"deferred_cooldown"],[0,62,"deferred_cooldown"],[0,63,"deferred_cooldown"],[0,64,"deferred_cooldown"],[0,65,"deferred_cooldown"],[0,66,"deferred_cooldown"],[0,67,"deferred_cooldown"],[0,68,"deferred_cooldown"],[0,69,"deferred_cooldown"],[0,70,"deferred_cooldown"],[0,71,"deferred_cooldown"],[0,72,"deferred_cooldown"],[0,73,"deferred_cooldown"],[0,74,"deferred_cooldown"],[0,75,"deferred_cooldown"],[0,76,"deferred_cooldown"],[0,77,"deferred_cooldown"],[0,78,"deferred_cooldown"],[0,79,"deferred_cooldown"],[0,80,"deferred_cooldown"],[0,81,"deferred_cooldown"],[0,82,"deferred_cooldown"],[0,83,"deferred_cooldown"],[0,84,"deferred_cooldown"],[0,85,"deferred_cooldown"],[0,86,"deferred_cooldown"],[0,87,"deferred_cooldown"],[0,88,"deferred_cooldown"],[0,90,"deferred_cooldown"],[0,89,"deferred_cooldown"],[0,91,"deferred_cooldown"],[0,92,"deferred_cooldown"],[0,93,"deferred_cooldown"],[0,94,"deferred_cooldown"],[0,95,"deferred_cooldown"],[0,96,"success"],[0,97,"success"],[0,98,"success"],[0,99,"success"],[0,100,"success"],[0,101,"success"],[0,102,"success"],[0,103,"success"],[0,104,"success"],[0,105,"server_error"],[0,106,"success"],[0,107,"success"],[0,108,"success"],[0,109,"success"],[0,110,"success"],[1,105,"success"],[6,63,"rate_limited"],[6,73,"deferred_cooldown"],[6,83,"deferred_cooldown"],[6,88,"deferred_cooldown"],[6,92,"deferred_cooldown"],[6,56,"deferred_cooldown"],[6,57,"deferred_cooldown"],[6,62,"deferred_cooldown"],[6,70,"deferred_cooldown"],[6,71,"deferred_cooldown"],[6,78,"deferred_cooldown"],[6,79,"deferred_cooldown"],[6,80,"deferred_cooldown"],[6,81,"deferred_cooldown"],[6,84,"deferred_cooldown"],[7,58,"deferred_cooldown"],[7,59,"deferred_cooldown"],[7,66,"deferred_cooldown"],[7,68,"deferred_cooldown"],[7,82,"deferred_cooldown"],[7,87,"deferred_cooldown"],[7,91,"deferred_cooldown"],[9,60,"deferred_cooldown"],[9,61,"deferred_cooldown"],[9,64,"deferred_cooldown"],[9,65,"deferred_cooldown"],[9,67,"deferred_cooldown"],[9,69,"deferred_cooldown"],[9,72,"deferred_cooldown"],[9,74,"deferred_cooldown"],[9,75,"deferred_cooldown"],[9,77,"deferred_cooldown"],[9,76,"deferred_cooldown"],[9,85,"deferred_cooldown"],[9,86,"deferred_cooldown"],[9,90,"deferred_cooldown"],[9,89,"deferred_cooldown"],[9,93,"deferred_cooldown"],[9,94,"deferred_cooldown"],[9,95,"deferred_cooldown"],[16,60,"deferred_cooldown"],[16,61,"deferred_cooldown"],[16,64,"deferred_cooldown"],[16,65,"deferred_cooldown"],[16,84,"deferred_cooldown"],[16,86,"deferred_cooldown"],[16,92,"deferred_cooldown"],[16,93,"deferred_cooldown"],[16,94,"deferred_cooldown"],[18,60,"deferred_cooldown"],[18,58,"rate_limited"],[18,59,"rate_limited"],[18,65,"deferred_cooldown"],[18,66,"deferred_cooldown"],[18,71,"deferred_cooldown"],[18,74,"deferred_cooldown"],[18,75,"deferred_cooldown"],[18,83,"deferred_cooldown"],[18,78,"deferred_cooldown"],[18,88,"deferred_cooldown"],[18,90,"deferred_cooldown"],[18,91,"deferred_cooldown"],[18,95,"deferred_cooldown"],[18,56,"deferred_cooldown"],[18,67,"deferred_cooldown"],[18,69,"deferred_cooldown"],[18,72,"deferred_cooldown"],[18,76,"deferred_cooldown"],[18,81,"deferred_cooldown"],[18,87,"deferred_cooldown"],[18,89,"deferred_cooldown"],[19,57,"deferred_cooldown"],[19,62,"deferred_cooldown"],[19,63,"deferred_cooldown"],[19,64,"deferred_cooldown"],[19,70,"deferred_cooldown"],[19,73,"deferred_cooldown"],[19,77,"deferred_cooldown"],[19,79,"deferred_cooldown"],[19,80,"deferred_cooldown"],[19,82,"deferred_cooldown"],[19,84,"deferred_cooldown"],[19,85,"deferred_cooldown"],[19,93,"deferred_cooldown"],[21,60,"deferred_cooldown"],[21,61,"deferred_cooldown"],[21,68,"deferred_cooldown"],[21,86,"deferred_cooldown"],[21,92,"deferred_cooldown"],[21,94,"deferred_cooldown"],[39,61,"deferred_cooldown"],[39,71,"deferred_cooldown"],[39,59,"success"],[39,56,"deferred_cooldown"],[40,74,"success"],[40,70,"deferred_cooldown"],[40,68,"success"],[40,73,"deferred_cooldown"],[40,84,"deferred_cooldown"],[40,80,"success"],[40,87,"deferred_cooldown"],[40,94,"deferred_cooldown"],[40,88,"success"],[40,62,"deferred_cooldown"],[40,65,"deferred_cooldown"],[40,63,"success"],[40,66,"deferred_cooldown"],[40,77,"deferred_cooldown"],[40,72,"success"],[40,82,"deferred_cooldown"],[40,86,"deferred_cooldown"],[40,93,"deferred_cooldown"],[40,90,"success"],[40,95,"success"],[43,58,"success"],[43,67,"deferred_cooldown"],[43,71,"deferred_cooldown"],[43,69,"success"],[43,75,"deferred_cooldown"],[43,78,"deferred_cooldown"],[43,76,"server_error"],[43,79,"deferred_cooldown"],[43,82,"deferred_cooldown"],[43,81,"success"],[43,83,"deferred_cooldown"],[43,91,"deferred_cooldown"],[43,89,"success"],[43,92,"deferred_cooldown"],[43,62,"deferred_cooldown"],[43,57,"success"],[43,64,"deferred_cooldown"],[43,77,"deferred_cooldown"],[43,84,"deferred_cooldown"],[43,65,"success"],[43,94,"deferred_cooldown"],[43,85,"server_error"],[43,61,"deferred_cooldown"],[43,70,"deferred_cooldown"],[43,66,"success"],[43,73,"deferred_cooldown"],[43,86,"success"],[44,60,"timeout"],[45,56,"success"],[46,73,"success"],[46,76,"deferred_cooldown"],[46,93,"deferred_cooldown"],[46,87,"success"],[46,61,"deferred_cooldown"],[46,67,"deferred_cooldown"],[46,62,"success"],[46,79,"deferred_cooldown"],[46,85,"deferred_cooldown"],[46,84,"server_error"],[46,92,"deferred_cooldown"],[46,77,"deferred_cooldown"],[46,94,"server_error"],[46,83,"deferred_cooldown"],[46,91,"success"],[49,64,"success"],[49,75,"deferred_cooldown"],[49,71,"success"],[49,78,"deferred_cooldown"],[49,83,"deferred_cooldown"],[49,82,"server_error"],[49,93,"deferred_cooldown"],[49,94,"deferred_cooldown"],[49,60,"success"],[49,61,"deferred_cooldown"],[49,76,"deferred_cooldown"],[49,67,"success"],[49,79,"deferred_cooldown"],[49,85,"success"],[50,70,"timeout"],[50,77,"success"],[50,78,"success"],[50,79,"success"],[52,84,"deferred_cooldown"],[52,75,"success"],[52,76,"deferred_cooldown"],[52,94,"success"],[52,93,"deferred_cooldown"],[52,82,"deferred_cooldown"],[55,92,"timeout"],[55,61,"success"],[55,70,"success"],[55,83,"success"],[55,84,"success"],[55,93,"success"],[55,82,"success"],[58,76,"success"],[61,92,"success"],[64,56,"stale_revision"],[64,57,"stale_revision"],[64,58,"stale_revision"]]}};
+const NAMES={"busy-agency":"Busy account, rate limited","quiet-agency":"Quiet account","demo-agency":"Small account"};
+const sides=[["legacy","Naive worker"],["fixed","Safe worker"]].map(([key,title])=>{
+  const run=DATA[key], el=document.createElement("section"), cells={};
+  el.innerHTML=`<h2>${title}</h2><div class="count"><span class="c"><b>0</b> correct</span><span class="z"><b>0</b> zeroed</span></div>`;
+  for(const slug of Object.keys(NAMES)){
+    el.insertAdjacentHTML("beforeend",`<h3>${NAMES[slug]}</h3>`);
+    const g=document.createElement("div"); g.className="grid";
+    for(const [id,s,final] of run.profiles.filter(p=>p[1]===slug)){
+      const c=document.createElement("div"); c.className="cell"; g.append(c);
+      cells[id]={el:c,final,start:slug==="demo-agency"?"50k":"120k"};
+    }
+    el.append(g);
+  }
+  document.getElementById("sides").append(el);
+  // Timestamps are whole seconds, so events sharing a second are spread across it in order.
+  const per={}; run.events.forEach(e=>per[e[0]]=(per[e[0]]||0)+1);
+  const seen={}; const events=run.events.map(([t,id,outcome])=>{seen[t]=(seen[t]||0)+1;return {at:t+(seen[t]-1)/per[t],id,outcome};}).sort((a,b)=>a.at-b.at);
+  return {cells,events,good:el.querySelector(".c b"),bad:el.querySelector(".z b")};
+});
+const end=Math.ceil(Math.max(...sides.flatMap(s=>s.events.map(e=>e.at))))+1;
+const seek=document.getElementById("seek"), clock=document.getElementById("clock"), play=document.getElementById("play");
+seek.max=end;
+function render(t){
+  for(const s of sides){
+    const state={};
+    for(const e of s.events){
+      if(e.at>t) break;
+      const c=s.cells[e.id];
+      if(e.outcome==="success"){state[e.id]=c.final===0?["bad","0"]:["good",Math.round(c.final/1000)+"k"];}
+      else if(state[e.id]?.[0]!=="good" && ["rate_limited","server_error","timeout","connection_error"].includes(e.outcome)){state[e.id]=["wait",c.start];}
+    }
+    let good=0,bad=0;
+    for(const [id,c] of Object.entries(s.cells)){
+      const [k,label]=state[id]||["",c.start];
+      if(k==="good")good++; if(k==="bad")bad++;
+      c.el.dataset.s=k; c.el.textContent=label;
+    }
+    s.good.textContent=good; s.bad.textContent=bad;
+  }
+  seek.value=t; clock.textContent=t.toFixed(1)+"s";
+}
+const SPEED=4; let now=0, last=null, running=false;
+function frame(ts){
+  if(!running) return;
+  if(last!==null) now=Math.min(end,now+(ts-last)/1000*SPEED);
+  last=ts; render(now);
+  if(now>=end){stop("Replay");return;}
+  requestAnimationFrame(frame);
+}
+function stop(label){running=false;play.textContent=label;}
+function start(){if(now>=end)now=0;running=true;last=null;play.textContent="Pause";requestAnimationFrame(frame);}
+play.onclick=()=>running?stop("Play"):start();
+seek.oninput=()=>{stop("Play");now=+seek.value;render(now);};
+render(0);
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(start,800);
+</script>
+</body>
+</html>
