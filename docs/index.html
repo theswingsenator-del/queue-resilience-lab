@@ -106,7 +106,7 @@ function render(t){
       if(e.at>t) break;
       const c=s.cells[e.id];
       if(e.outcome==="success"){state[e.id]=c.final===0?["bad","0"]:["good",Math.round(c.final/1000)+"k"];}
-      else if(state[e.id]?.[0]!=="good" && ["rate_limited","server_error","timeout","connection_error"].includes(e.outcome)){state[e.id]=["wait",c.start];}
+      else if(state[e.id]?.[0]!=="good" && ["rate_limited","deferred_cooldown","server_error","timeout","connection_error"].includes(e.outcome)){state[e.id]=["wait",c.start];}
     }
     let good=0,bad=0;
     for(const [id,c] of Object.entries(s.cells)){
